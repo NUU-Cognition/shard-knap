@@ -8,6 +8,7 @@ orb:
   - "@v1/nuucognition/session/9f552ce0-0455-44ed-b8ec-d749c3ae9b2f#flint/nuu-orbh"
   - "@v1/nuucognition/session/d1a30a4f-ff21-490b-b8b0-7e7d93daf93b#flint/nuu-flint"
   - "@v1/nuucognition/session/6c761530-e5c4-4863-a99e-95eb3e373085#flint/nuu-flint"
+  - "@v1/nuucognition/session/6b600277-f169-41a0-b5ec-d89519a6cb1e#flint/nuu-orbh"
 orbh-fleet:
   - flint-cleanup-1122
 ---
@@ -263,10 +264,13 @@ Guidance: introduce subfolders only when a category has 5+ files. Small shards s
 The shard's interactive context file — what agents load when they need this shard's capabilities.
 
 **Purpose:**
-- Explain the shard's domain and core concepts
-- Declare required reading via YAML frontmatter
+- Explain the shard's domain and core concepts richly and clearly
+- Declare required reading via YAML frontmatter (`[]` when no file is mandatory for every use)
 - Document lifecycle and state management
-- Provide enough context to use the shard without reading other files
+- Route each kind of action to its knowledge leaf (a Routes table: `Intent → First command → Mandatory read before action`)
+- Provide enough context to understand the shard and to choose the right leaf without reading other files
+
+**Map-first, not lean.** Keep each core concept and each rule of use in the init, written clearly. Cut only fluff, duplicate prose, the history of removed features, and giant inline CLI or schema dumps. Move deep reference to knowledge leaves and route to them. The init is at most 22,000 B. Before you remove a rule from an init, put it in a leaf, link the leaf, and check that each wikilink resolves.
 
 **YAML Frontmatter** (in the source — the build strips `dev-`):
 ```yaml
@@ -277,7 +281,7 @@ required-reading:
 ---
 ```
 
-`required-reading` lists files the agent must read after loading the init. **Use Obsidian-style wikilinks; in a source write them with the `dev-` prefix** — e.g. `"[[dev-knw-<sh>-<name>]]"`. The build rewrites them to canonical (`"[[knw-<sh>-<name>]]"`) — see [Cross-Reference Links](#cross-reference-links-dev--prefix) below. `flint shard start` uses this list to tell the agent what to read.
+`required-reading` lists files the agent must read after loading the init. Write `required-reading: []` when no file is mandatory for every use of the shard. Else list only focused conceptual foundation files, at most 25,000 B in total. Never list a CLI reference or a schema encyclopedia (50 KB or more): `flint shard start` tells the agent to read each listed file in full before each use, so a large file there costs each session its full size. Route to a reference file from the Routes table instead. **Use Obsidian-style wikilinks; in a source write them with the `dev-` prefix** — e.g. `"[[dev-knw-<sh>-<name>]]"`. The build rewrites them to canonical (`"[[knw-<sh>-<name>]]"`) — see [Cross-Reference Links](#cross-reference-links-dev--prefix) below. `flint shard start` uses this list to tell the agent what to read.
 
 See [Cross-Reference Links](#cross-reference-links-dev--prefix) for the full rule on how shard files link to each other.
 
@@ -532,7 +536,16 @@ Deep reference material agents load when they need detailed understanding of a t
 - `description` frontmatter is required
 - One topic per file — keep them focused
 - Reference-oriented, not tutorial-oriented
-- Loaded on demand from the init file's `required-reading` or via `[[wikilinks]]`
+- Loaded on demand from a route of the init, a workflow stage, or a `[[wikilink]]`; rarely from `required-reading`
+- At most 500 lines per file (4–12 KB is the aim)
+
+**Split a large reference into a map and leaves.** When a knowledge file grows past 500 lines, keep its filename as an entry map of 3–6 KB, and move its sections into leaves `knw-<sh>-<name>_<topic>.md`:
+
+- The map gives the model in a few sentences, the hard rules, and a routes table `Intent → First command → Leaf`.
+- The map keeps a table of the former sections, so that an old link `[[knw-<sh>-<name>]] § <Section>` still finds its leaf.
+- Each leaf starts with one sentence that names the map and says when to read the leaf.
+- Move sections verbatim first. Then fix each `§` reference and each `#anchor` link that now points to another file. Keep 100% of the commands, flags, exit codes, and rules.
+- Check: each leaf is at most 500 lines, the map is at most 6 KB, and each wikilink resolves.
 
 ### Scripts (`scripts/<name>.js`)
 
@@ -726,6 +739,16 @@ Init files give the overview. Skills/workflows give the instructions. Knowledge 
 
 This replaces hardcoded tables in init files — descriptions are maintained in each file's own frontmatter, and the manifest is always up to date.
 
+**Size budgets.** Each layer has a ceiling, so that the start of a session stays small and each read stays focused:
+
+| Layer | Budget |
+|---|---|
+| `shard.yaml` `description` | 12–20 words (at most 25 words and 200 characters); keep the discovery and safety terms |
+| Init file | At most 22,000 B, rich and map-first |
+| `required-reading` | `[]`, or focused foundation files of at most 25,000 B in total |
+| Knowledge map file | 3–6 KB, with `Intent → First command → Leaf` routes |
+| Knowledge leaf | At most 500 lines (4–12 KB is the aim) |
+
 ### Convention Over Configuration
 Follow naming conventions strictly. Conventions enable tooling, discovery, and interoperability:
 - Shorthand in every filename
@@ -742,7 +765,7 @@ Follow naming conventions strictly. Conventions enable tooling, discovery, and i
 | Comprehensive | Yes | 4-8 | 2-4 | 3-6 | 2-4 | Optional | Increments, Knap |
 | Program | Yes | 5+ | 5+ | 10+ | 3+ | Yes (by domain) | OrbCode |
 
-**Program-size shards** model entire domains (e.g. OrbCode covers codebase understanding end-to-end). They organize templates and knowledge into subfolders by concept cluster (see [[#Subfolder Groupings]]). Keep the init file concise — it must still load in a single read — and lean on required-reading and `flint shard start` to surface the breadth.
+**Program-size shards** model entire domains (e.g. OrbCode covers codebase understanding end-to-end). They organize templates and knowledge into subfolders by concept cluster (see [[#Subfolder Groupings]]). Keep the init file map-first — at most 22,000 B, so that it loads in a single read — and use its Routes table, knowledge maps, and `flint shard start` to surface the breadth. Do not use `required-reading` to carry the breadth.
 
 Start minimal. Add capabilities as genuine needs emerge. A shard with one excellent skill is better than a shard with five mediocre ones.
 

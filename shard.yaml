@@ -6,6 +6,6 @@ source:
 version: "1.5.0"
 name: Knap
 shorthand: knap
-description: "Use when a task creates, changes, checks, or releases a shard or a module: the templates, the manifest rules, the module contract, and the commands."
+description: "Use to create, change, check, or release a shard or module: templates, manifest rules, module contract, and commands."
 dependencies:
   "@nuucognition/flint": ""

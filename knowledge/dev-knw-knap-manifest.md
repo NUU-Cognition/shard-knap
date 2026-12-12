@@ -7,6 +7,7 @@ orbh-sessions:
 orb:
   - "@v1/nuucognition/session/d1a30a4f-ff21-490b-b8b0-7e7d93daf93b#flint/nuu-flint"
   - "@v1/nuucognition/session/6c761530-e5c4-4863-a99e-95eb3e373085#flint/nuu-flint"
+  - "@v1/nuucognition/session/6b600277-f169-41a0-b5ec-d89519a6cb1e#flint/nuu-orbh"
 orbh-fleet:
   - flint-cleanup-1122
 ---
@@ -187,7 +188,7 @@ Pick the shortest unambiguous form: short shorthands compose well into long file
 
 ### `description` (required)
 
-One sentence that says when to use the shard. About 20 words is the recommendation; no command checks the length.
+One sentence that says when to use the shard. 12–20 words is the recommendation (at most 25 words and 200 characters); no command checks the length. Keep the discovery and safety terms: the names of the artifacts, the commands, and the risks.
 
 The shard index (`.flint/shard-index.md`) shows the description of each shard of a Flint, beside its shorthand and its name. An agent reads the index before a task and loads only the shards whose line matches the task. Thus the description decides if an agent loads the shard. `flint shard start` also prints it, and `flint shard browse <query>` searches it.
 
@@ -196,7 +197,7 @@ The shard index (`.flint/shard-index.md`) shows the description of each shard of
 - Write one line, with no line break. Quote the value when it has a colon and a space.
 
 ```yaml
-description: "Use when a task creates, changes, checks, or releases a shard or a module: the templates, the manifest rules, the module contract, and the commands."
+description: "Use to create, change, check, or release a shard or module: templates, manifest rules, module contract, and commands."
 ```
 
 ### `dependencies` (optional)

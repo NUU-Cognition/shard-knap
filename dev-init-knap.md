@@ -10,6 +10,7 @@ orbh-sessions:
 orb:
   - "@v1/nuucognition/session/d1a30a4f-ff21-490b-b8b0-7e7d93daf93b#flint/nuu-flint"
   - "@v1/nuucognition/session/6c761530-e5c4-4863-a99e-95eb3e373085#flint/nuu-flint"
+  - "@v1/nuucognition/session/6b600277-f169-41a0-b5ec-d89519a6cb1e#flint/nuu-orbh"
 orbh-fleet:
   - flint-cleanup-1122
 ---
@@ -151,7 +152,7 @@ To create a shard, use [[dev-wkfl-knap-create_shard]]. Run `flint shard start-de
 
 A **module** is the other package kind: `@<org>/module/<slug>`, in `Modules/`, with the manifest `module.yaml` and the records in `[modules]` of `flint.toml`. A shard serves agents; a module serves the machine. Its code runs as a process (Python, Node.js, or an executable): a plan at `flint sync` that returns desired objects (cron schedules, stations) and own actions, commands under `flint module <name> <command>`, and an optional live process under the Flint server. Both kinds use one package core: the spec, the walk, the lock, Git sources, and the registry.
 
-To create or change a module, use [[dev-wkfl-knap-knap_module]]. The contract for the author is [[dev-knw-knap-module]]; read it in full before you write module code. The templates are [[dev-tmp-knap-module_yaml-v0.1]], [[dev-tmp-knap-module_python-v0.1]], and [[dev-tmp-knap-module_typescript-v0.1]]. The `flint module` commands and the rules for a person who installs a module are in [[knw-f-cli]] § Modules.
+To create or change a module, use [[dev-wkfl-knap-knap_module]]. The contract for the author is [[dev-knw-knap-module]]; read it in full before you write module code. The templates are [[dev-tmp-knap-module_yaml-v0.1]], [[dev-tmp-knap-module_python-v0.1]], and [[dev-tmp-knap-module_typescript-v0.1]]. The `flint module` commands and the rules for a person who installs a module are in [[knw-f-cli_modules]].
 
 ## Shard CLI
 

@@ -1,10 +1,12 @@
 ---
 description: "Complete reference for the author of a Flint module — the package and its files, module.yaml, the process contract (plan, apply, command, live) with its JSON, the log lines and how sync shows them, desired objects and the owner rule, settings, env files and secrets, live modules, both SDKs, build, install, and release"
+orb:
+  - "@v1/nuucognition/session/6b600277-f169-41a0-b5ec-d89519a6cb1e#flint/nuu-orbh"
 ---
 
 # Knowledge: Module Authoring
 
-A **module** is a package of the kind `module`. A shard serves agents; a module serves the machine. Module code runs as a process (Node.js, Python, or any executable). This file is the contract for the author of a module: what Flint gives the process, what the process must answer, and the rules that keep a module safe. The commands of `flint module` and the rules for a person who installs a module are in [[knw-f-cli]] § Modules. To write a module, follow [[dev-wkfl-knap-knap_module]].
+A **module** is a package of the kind `module`. A shard serves agents; a module serves the machine. Module code runs as a process (Node.js, Python, or any executable). This file is the contract for the author of a module: what Flint gives the process, what the process must answer, and the rules that keep a module safe. The commands of `flint module` and the rules for a person who installs a module are in [[knw-f-cli_modules]]. To write a module, follow [[dev-wkfl-knap-knap_module]].
 
 ## Shard or Module
 

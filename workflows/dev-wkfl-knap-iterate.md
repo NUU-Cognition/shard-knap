@@ -1,5 +1,7 @@
 ---
 description: "Iterate on an existing shard with improvements"
+orb:
+  - "@v1/nuucognition/session/6b600277-f169-41a0-b5ec-d89519a6cb1e#flint/nuu-orbh"
 ---
 
 > [!important] THIS FILE IS AN INSTRUCTION. WHEN REFERENCED IT IS MEANT TO BE TAKEN AS AN ACTION.
@@ -37,7 +39,7 @@ Present the plan to the user. Once confirmed, progress to the next stage.
    - Workflow → [[dev-tmp-knap-workflow-v0.1]]
    - Headless instructions → no new file. Add a `> [!headless]` callout inside each stage of the `dev-wkfl-` file that differs in a headless session, and a `# Headless` section to the init when it has none ([[dev-knw-knap-architecture]] § Modes: One Workflow for Each Mode). An `hwkfl-` file is removed (the CLI does not read it)
    - Template → [[dev-tmp-knap-template-v0.1]]
-   - Knowledge → [[dev-tmp-knap-knowledge-v0.1]]
+   - Knowledge → [[dev-tmp-knap-knowledge-v0.1]]. At most 500 lines per file. When a knowledge file grows past 500 lines, split it into a map file (3–6 KB, with routes) and leaves ([[dev-knw-knap-architecture]] § Knowledge Files)
    - Script → [[dev-tmp-knap-script-v0.1]] as `scripts/dev-<name>.js` (auto-discovered; no manifest declaration)
    - Type → add to `shard.yaml` under `types:` AND create the source file at `install/type-<sh>-<type>.md` (no `dev-` prefix) using [[dev-tmp-knap-type-v0.1]]. Subtypes use underscore in the filename: `install/type-<sh>-<type>_<subtype>.md`
    - Migration → create `migrations/dev-mig-<sh>-<from>-to-<to>.md` (dev-prefix applies)
@@ -53,16 +55,17 @@ Once created, progress to the next stage.
 ## Stage 3: Update Shard
 
 1. Ensure the new file has `description` YAML frontmatter — `flint shard start` discovers capabilities dynamically from this field
-2. If the capability introduces new concepts, add context to the init file
-3. If the new file should be required reading, add its path to the init file's `required-reading` YAML frontmatter
+2. If the capability introduces new concepts, explain them in the init file, and add a row to its Routes table for the new kind of action. Keep the init at most 22,000 B: move deep reference to a leaf, not into the init
+3. Add the new file to `required-reading` only when it is a focused foundation file that each use of the shard needs (at most 25,000 B in total for the list). Never add a CLI reference or a schema encyclopedia. Else route to it from the Routes table
 4. Update `README.md` if it exists
 5. If `shard.yaml` needs changes (new install entries, new folders, new types, new dependencies, new setup scope, version bump), update it. Scripts, skills, workflows, templates, and knowledge are NOT declared in the manifest — they are auto-discovered.
 6. Run [[dev-sk-knap-validate]] to verify everything is consistent
+7. Check the sizes and the links: the init is at most 22,000 B, each knowledge file is at most 500 lines, and each `[[wikilink]]` to a shard file resolves
 
 Confirm with the user that the iteration is complete.
 
 # Output
 
 - New capability file(s) created with `description` frontmatter
-- Init file's `required-reading` updated if needed
+- Init file's Routes table updated; `required-reading` changed only for a foundation file
 - Shard validates cleanly

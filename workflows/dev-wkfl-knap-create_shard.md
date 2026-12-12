@@ -7,6 +7,7 @@ orbh-sessions:
 orb:
   - "@v1/nuucognition/session/d1a30a4f-ff21-490b-b8b0-7e7d93daf93b#flint/nuu-flint"
   - "@v1/nuucognition/session/6c761530-e5c4-4863-a99e-95eb3e373085#flint/nuu-flint"
+  - "@v1/nuucognition/session/6b600277-f169-41a0-b5ec-d89519a6cb1e#flint/nuu-orbh"
 orbh-fleet:
   - flint-cleanup-1122
 ---
@@ -36,7 +37,7 @@ Confirm the shard design with the user:
 1. **Look before you build** — run `flint shard browse <word>` for each main word of the purpose (what exists: the shard registry and the shard sources of this machine), and `flint shard list` (what this Flint has). When a shard already gives the capability, install it with the spec of its row, or change it with [[dev-wkfl-knap-iterate]]. Do not create a duplicate shard.
 2. **Validate the shorthand** — must be lowercase letters only (any length) and not conflict with existing shards (check `flint shard list`; `flint shard create` refuses a taken shorthand with `shorthand-taken`)
 3. **Define the domain** — what one thing does this shard do? A shard should have single responsibility.
-4. **Write the description** — one sentence that says when to use the shard (`Use when a task …`), about 20 words. The shard index shows it, and an agent reads it to decide if it loads the shard ([[dev-knw-knap-manifest]] § `description`).
+4. **Write the description** — one sentence that says when to use the shard (`Use when a task …`), 12–20 words (at most 25 words and 200 characters). Keep the discovery and safety terms. The shard index shows it, and an agent reads it to decide if it loads the shard ([[dev-knw-knap-manifest]] § `description`).
 5. **List capabilities:**
    - What artifacts does it manage? (What `(Type)` name, what subtypes, what template)
    - What skills does it provide? (Atomic tasks)
@@ -82,7 +83,7 @@ Use `flint shard create` to make a new local source at `Shards/(Source Local) [N
    - Add `repos:` if external git clones are required
    - Do **not** declare scripts/skills/workflows/templates/knowledge — they are auto-discovered
 
-3. **Flesh out the init.** Edit the generated `dev-init-<sh>.md` per [[dev-tmp-knap-init-v0.1]] — populate `required-reading` frontmatter with `[[knw-<sh>-…]]` wikilinks for each knowledge file you plan to write.
+3. **Flesh out the init.** Edit the generated `dev-init-<sh>.md` per [[dev-tmp-knap-init-v0.1]]. Write a rich, map-first init (at most 22,000 B): explain each core concept clearly, and add a Routes table (`Intent → First command → Mandatory read before action`) that names the knowledge leaf for each kind of action. Write `required-reading: []` when no file is mandatory for every use; else list only focused foundation files (at most 25,000 B in total). Never list a CLI reference or a schema encyclopedia there.
 
 4. **Add a `# Headless` section to the init** (optional): when the shard will run in headless Orbh sessions, add a `# Headless` section to `dev-init-<sh>.md` per [[dev-tmp-knap-init-v0.1]]: the interface keys with the phase values, and the result delivery. Do not create a separate headless init: `dev-hinit-<sh>.md` is removed, and the CLI does not read it. See [[dev-knw-knap-architecture]] § Modes: One Workflow for Each Mode.
 
@@ -92,7 +93,7 @@ Use `flint shard create` to make a new local source at `Shards/(Source Local) [N
    - `skills/dev-sk-<sh>-<name>.md` — [[dev-tmp-knap-skill-v0.1]]
    - `workflows/dev-wkfl-<sh>-<name>.md` — [[dev-tmp-knap-workflow-v0.1]]. One file serves both modes. When the workflow runs in headless Orbh sessions, add a `> [!headless]` callout inside each stage that differs. Do not create a `dev-hwkfl-` file: it is removed, and the CLI does not read it.
    - `templates/dev-tmp-<sh>-<name>-v<X.X>.md` — [[dev-tmp-knap-template-v0.1]]
-   - `knowledge/dev-knw-<sh>-<name>.md` — [[dev-tmp-knap-knowledge-v0.1]]
+   - `knowledge/dev-knw-<sh>-<name>.md` — [[dev-tmp-knap-knowledge-v0.1]]. At most 500 lines each. A large reference is a map file (3–6 KB, with routes) and leaves `dev-knw-<sh>-<name>_<topic>.md` ([[dev-knw-knap-architecture]] § Knowledge Files).
    - `scripts/dev-<name>.js` — [[dev-tmp-knap-script-v0.1]]. Verify discovery with `flint shard scripts <sh>`.
 
 7. **Add an invocation file to a workflow** (optional): when a workflow has stages that an agent must do in order, an input artifact, a value to return, a child workflow of another shard, or edits that a script can do at the open, at a step, or at the end of the session, add `workflows/dev-wkfl-<sh>-<name>.invocation.json` beside it. One invocation file serves both modes. Use the format `shard-invocation/0.3`, and copy each `stage` from the exact heading of the stage. A step only for a person gets `"modes": ["interactive"]`, and a step whose hint differs in a headless session gets a `next` object for each mode. Add a `# Invocation` section to the Markdown workflow. A skill and a short workflow with no steps get no invocation file. Read [[dev-knw-knap-invocations]] first.
@@ -112,9 +113,10 @@ Once scaffold is complete, progress to the next stage.
 
 1. Run [[dev-sk-knap-validate]] on the new shard
 2. Fix any issues found (particularly: missing `description` frontmatter, dev-prefix violations in `install/`, missing `dev-setup-<sh>.md` when `setup:` is declared)
-3. Run `flint shard build <alias>` and `flint shard start <alias>`: the header shows the `Id`, the `Alias`, the `Address`, and the `State` (`edited` for a local source) of the new shard
-4. Confirm with the user that the shard is ready for use
-5. Inform the user the shard is ready for immediate use
+3. Check the sizes and the links: the init is at most 22,000 B, the `required-reading` files are at most 25,000 B in total, each knowledge file is at most 500 lines, the `description` has 12–20 words, and each `[[wikilink]]` to a shard file resolves to a file of the source (`wc -c`, `wc -l`, and a search of the links)
+4. Run `flint shard build <alias>` and `flint shard start <alias>`: the header shows the `Id`, the `Alias`, the `Address`, and the `State` (`edited` for a local source) of the new shard
+5. Confirm with the user that the shard is ready for use
+6. Inform the user the shard is ready for immediate use
 
 # Output
 

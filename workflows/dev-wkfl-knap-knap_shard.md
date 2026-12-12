@@ -1,5 +1,7 @@
 ---
 description: "Full shard creation workflow with review stages"
+orb:
+  - "@v1/nuucognition/session/6b600277-f169-41a0-b5ec-d89519a6cb1e#flint/nuu-orbh"
 ---
 
 > [!important] THIS FILE IS AN INSTRUCTION. WHEN REFERENCED IT IS MEANT TO BE TAKEN AS AN ACTION.
@@ -53,7 +55,8 @@ Rules during this stage:
 - When editing templates, preserve the template syntax (placeholders, comments, code fences)
 - When editing skills/workflows, maintain the established structure
 - Every skill/workflow/template/knowledge file must have `description` YAML frontmatter — `flint shard start` uses it for the dynamic manifest
-- Keep the init file's `required-reading` YAML frontmatter in sync with actual knowledge files
+- Keep the init file's `required-reading` short: `[]`, or focused foundation files of at most 25,000 B in total. Route to the other knowledge files from the Routes table of the init
+- Keep the init map-first and at most 22,000 B, and each knowledge file at most 500 lines (split a large file into a map and leaves: [[dev-knw-knap-architecture]] § Knowledge Files)
 - Use [[wikilinks]] for all cross-references
 
 Continue working with the user until they indicate they are done. Once the user confirms work is complete, progress to the next stage.
